@@ -6,9 +6,9 @@ title: Advanced - Additional doInvoke functions
 In this guide, we will discuss features of `doInvoke` that seem a little more complex. We will add an extra transaction to our invoke with `intents` and externalize the signing of our transaction - so we don't have to pass a user's private key to the config.
 
 ## Intents - adding extra transactions
-In the previous `doInvoke` guide, we sent 1 GAS alongside our invocation as a fee. As described [here](http://docs.neo.org/en-us/sc/systemfees.html#smart-contract-fees), transactions with a cost under 10 GAS are essentially free. 
+In the previous `doInvoke` guide, we sent 1 GAS alongside our invocation as a fee. As described [here](http://docs.neo.org/en-us/sc/systemfees.html#smart-contract-fees), transactions with a cost under 10 GAS are essentially free.
 
-So our `gas` field should stay 0 if your calculated fee remains below 10 GAS. You can determine this cost with an `invokeScript` RPC as we did [here](basic_createscript.md), evaluating the `gas_consumed` field in the response object.
+So our `gas` field should stay 0 if your calculated fee remains below 10 GAS. You can determine this cost with an `invokeScript` RPC as we did [here](basic_createscript.html), evaluating the `gas_consumed` field in the response object.
 
 There is a way to achieve this. We can add a transaction to ourselves as an intent, with a minimum amount of 0.00000001 GAS. This makes sure we don't have to send 1 GAS to our transaction (without that GAS being needed to consume the transaction), while making sure a transaction is registered and persisted to the blockchain.
 
@@ -33,10 +33,10 @@ Neon.doInvoke(config).then(res => {
 ```
 
 ## signingFunction
-Right now we're adding a user's private key to the config object, which is sensitive information and should be handled carefully.  
+Right now we're adding a user's private key to the config object, which is sensitive information and should be handled carefully.
 One way to do so is to externalize the signing of the transaction in a separate function. Right now, `signingFunction` is already used to sign with the Ledger.
 
-Instead of sending a user's private key to the config object, we can send the public key and a function that will sign the transaction.  
+Instead of sending a user's private key to the config object, we can send the public key and a function that will sign the transaction.
 This function, the signingFunction, will receive the transaction and public key as parameters. Now, we can provide logic that retrieves the private key from our user - using the public key to do so - and signs the transaction when we retrieve the key.
 
 > Do note that the signing function has to return a Promise!

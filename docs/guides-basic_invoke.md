@@ -18,6 +18,7 @@ Luckily, `doInvoke` handles this for us! It will configure our script as a trans
 To use the `doInvoke` function, we need the following minimal ingredients:
 * `net`: 'MainNet', 'TestNet' or an API (like neoscan or neon-wallet-db)
 * `script`: the Smart Contract script. You can use a VM script - created with `Neon.create.script` - or a ScriptParams object that looks like:
+
 ```js
 {
   scriptHash: '5b7074e873973a6ed3708862f219a6fbf4d1c411',
@@ -25,10 +26,12 @@ To use the `doInvoke` function, we need the following minimal ingredients:
   args: [Neon.u.reverseHex('cef0c0fdcfe7838eff6ff104f9cdec2922297537')]
 }
 ```
+
 * `account`: an `Account` object that has an address and private key stored. Alternatively, you can use `address` and `privateKey` directly to pass these values.
 * `gas`: the gas fee we will attach to the transaction (this has to be an integer!)
 
 This in turn will be stored in a configuration object
+
 ```js
 const config = {
   net: "http://localhost:5000",
@@ -44,6 +47,7 @@ const config = {
 ```
 
 and ultimately we call doInvoke as a promise
+
 ```js
 Neon.doInvoke(config).then(res => {
   console.log(res)
@@ -58,6 +62,7 @@ In the console result, you will find:
 * the url of the NEO node it communicated with
 
 A high-level example of a response:
+
 ```js
 {
   "address": /* the user's address */,
