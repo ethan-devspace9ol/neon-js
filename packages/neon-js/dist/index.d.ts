@@ -1,5 +1,5 @@
 import * as api from "@cityofzion/neon-api";
-import { CONST, rpc, sc, tx, u, wallet } from "@cityofzion/neon-core";
+import { CONST, rpc, sc, settings, tx, u, wallet } from "@cityofzion/neon-core";
 import * as nep5 from "@cityofzion/neon-nep5";
 declare const _default: {
     sendAsset: typeof api.sendAsset;
@@ -7,36 +7,25 @@ declare const _default: {
     doInvoke: typeof api.doInvoke;
     create: {
         account: (k: string) => wallet.Account;
-        privateKey: typeof wallet.generatePrivateKey;
-        signature: typeof wallet.generateSignature;
-        wallet: (k: wallet.WalletLike) => wallet.Wallet;
-        tx: (args: tx.Transaction) => tx.Transaction;
-        claimTx: typeof tx.Transaction.createClaimTx;
-        contractTx: typeof tx.Transaction.createContractTx;
-        invocationTx: typeof tx.Transaction.createInvocationTx;
-        contractParam: (type: string, value: any) => sc.ContractParam;
+        privateKey: () => string;
+        signature: (tx: string, privateKey: string) => string;
+        wallet: (k: wallet.WalletJSON) => wallet.Wallet;
+        claimTx: () => tx.ClaimTransaction;
+        contractTx: () => tx.ContractTransaction;
+        invocationTx: () => tx.InvocationTransaction;
+        contractParam: (type: "Signature" | "Boolean" | "Integer" | "Hash160" | "Hash256" | "ByteArray" | "PublicKey" | "String" | "Array" | "InteropInterface" | "Void", value: any) => sc.ContractParam;
         script: typeof sc.createScript;
         scriptBuilder: () => sc.ScriptBuilder;
-        deployScript: (args: any) => string;
+        deployScript: (args: any) => sc.ScriptBuilder;
         rpcClient: (net: string, version: string) => rpc.RPCClient;
         query: (req: rpc.RPCRequest) => rpc.Query;
     };
     deserialize: {
-        attribute: typeof tx.deserializeTransactionAttribute;
-        input: typeof tx.deserializeTransactionInput;
-        output: typeof tx.deserializeTransactionOutput;
-        script: typeof tx.deserializeWitness;
-        exclusiveData: {
-            2: (stream: sc.StringStream) => {
-                claims: tx.TransactionInput[];
-            };
-            128: (stream: sc.StringStream) => {};
-            209: (stream: sc.StringStream) => {
-                gas: number;
-                script: string;
-            };
-        };
-        tx: typeof tx.deserializeTransaction;
+        attribute: typeof tx.TransactionAttribute.deserialize;
+        input: typeof tx.TransactionInput.deserialize;
+        output: typeof tx.TransactionOutput.deserialize;
+        script: typeof tx.Witness.deserialize;
+        tx: typeof tx.Transaction.deserialize;
     };
     is: {
         address: typeof wallet.isAddress;
@@ -56,34 +45,20 @@ declare const _default: {
         privateKeyFromWIF: typeof wallet.getPrivateKeyFromWIF;
         WIFFromPrivateKey: typeof wallet.getWIFFromPrivateKey;
         publicKeyFromPrivateKey: typeof wallet.getPublicKeyFromPrivateKey;
-        scriptHashFromPublicKey: typeof wallet.getScriptHashFromPublicKey;
-        addressFromScriptHash: typeof wallet.getAddressFromScriptHash;
-        scriptHashFromAddress: typeof wallet.getScriptHashFromAddress;
-        transactionHash: typeof tx.getTransactionHash;
-    };
-    serialize: {
-        attribute: typeof tx.serializeTransactionAttribute;
-        input: typeof tx.serializeTransactionInput;
-        output: typeof tx.serializeTransactionOutput;
-        script: typeof tx.serializeWitness;
-        exclusiveData: {
-            2: (tx: tx.Transaction) => string;
-            128: (tx: tx.Transaction) => "";
-            209: (tx: tx.Transaction) => string;
-        };
-        tx: typeof tx.serializeTransaction;
+        scriptHashFromPublicKey: (publicKey: string) => string;
+        addressFromScriptHash: (scriptHash: string) => string;
+        scriptHashFromAddress: (address: string) => string;
     };
     sign: {
-        message: typeof wallet.signMessage;
-        transaction: typeof tx.signTransaction;
+        message: typeof wallet.sign;
     };
     verify: {
-        message: typeof wallet.verifyMessage;
+        message: typeof wallet.verify;
     };
     u: typeof u;
     CONST: typeof CONST;
 };
 export default _default;
 export * from "@cityofzion/neon-core";
-export { api, nep5 };
+export { settings, api, nep5 };
 //# sourceMappingURL=index.d.ts.map
