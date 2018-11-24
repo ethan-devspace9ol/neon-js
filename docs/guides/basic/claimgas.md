@@ -7,55 +7,61 @@ This is a basic tutorial to claim gas using the `claimGas` method. If you have r
 
 > NOTE: This does not automatically send your NEO to yourself. It is merely performing the claim action for any claimable GAS.
 
-## Selecting the API Provider
+```js
+// import Neon, { api, wallet } from "@cityofzion/neon-js";
+const { default: Neon, api, wallet } = require("@cityofzion/neon-js");
 
-We need to decide which provider shall we use. In this example, I shall be using `TestNet` with neoscan. As `TestNet` is built into the `neon-js` networks, we can retrieve it using its name `TestNet` instead of stating a url.
+const claimingPrivateKey =
+  "9ab7e154840daca3a2efadaf0df93cd3a5b51768c632f5433f86909d9b994a69";
+const network = "TestNet";
+```
+
+## Selecting the API provider and network
+Like in `sendAsset`, we establish the network we are interacting with through the selection of a API provider.
 
 ```js
-// This initializes the instance with url from settings.networks.TestNet
 const apiProvider = new api.neoscan.instance("TestNet");
+
+console.log("\n\n--- API Provider ---");
+console.log(apiProvider);
 ```
 
-## Create Account object
+## Creating the Account
+Similar to `sendAsset`, we are using an Account object to encapsulate our private key.
 
-We create an `Account` object to store our credentials. In this example, we are using a private key to create the account because we are also signing with the same private key. However, if you wish to use an external signing function (such as a ledger), you can create the account with an address and provide the signing function instead.
-
-This account will be the account where the assets will come from.
+This account will be the account to claim gas from.
 
 ```js
-const acct = new wallet.Account(
-  "9ab7e154840daca3a2efadaf0df93cd3a5b51768c632f5433f86909d9b994a69"
-);
+const account = new wallet.Account(claimingPrivateKey);
+
+console.log("\n\n--- Claiming Address ---");
+console.log(account);
 ```
 
-## Setup configuration object
+## Execute
+We assemble the config object and claimGas will do the following:
 
-The `claimGas` method accepts a configuration object which contains the necessary information for it to do its job.
+1. Retrieve the claims of claimingPrivateKey from apiProvider.
+2. Retrieve a good rpc url from apiProvider.
+3. Assemble the transaction using the claims.
+4. Sign the transaction using the claimingPrivateKey
+5. Submit the transaction to the network using the `sendrawtransaction` RPC call to the rpc url.
 
 ```js
-import Neon from '@cityofzion/neon-js'
-
 const config = {
   api: apiProvider,
-  account: acct
-}
-```
+  account: account
+};
 
-## Send
-
-```js
 Neon.claimGas(config)
-.then(config => {
-  console.log(config.response)
-})
-.catch(config => {
-  console.log(config)
-})
+  .then(config => {
+    console.log("\n\n--- Response ---");
+    console.log(config.response);
+  })
+  .catch(config => {
+    console.log(config);
+  });
 ```
-
-`claimGas` automatically does all the work of retrieving claimable gas list, creating and signing the transaction and sending it to a NEO node. The `txid` is available in `config.response` if the transaction is successful.
 
 ## Notes
-
-- The `claimGas` method is found under the `api` module for named imports.
-- While it is possible to claim gas and send it to another address, this method assumes that you are claiming it and sending it to the same address.
+While it is possible to claim gas and send it to another address, this method assumes that you are claiming it and sending it to the same address.

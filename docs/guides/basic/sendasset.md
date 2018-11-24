@@ -3,67 +3,83 @@ id: sendasset
 title: Basic - Sending assets
 ---
 
-This is a basic tutorial to send assets using the `sendAsset` method.
+`neon-js` provides basic out-of-the-box functionality for core functionalities:
 
-`neon-js` provides out-of-the-box functionality for sending assets, claiming gas and invoking smart contracts. In this tutorial, I will be demonstrating how to use the high level functions to send some native assets.
+1. Sending assets (like NEO and GAS)
+2. Claiming GAS
+3. Invoking smart contracts
+4. Setting up your votes
 
-For clarification, when we talk about assets, we are referring to native assets such as NEO or GAS. NEP5 tokens are not considered assets as they are records within smart contracts. Thus, this is not applicable for sending those tokens.
+In this guide, we will be running through how to use `sendAsset` API method.
 
-## Creating the Intent
-
-To send an asset, we first have to create an `Intent`. This intent is represents the instructions to send assets to a specific address.
+In NEO, the normal transaction for transferring UTXO assets is the Contract Transaction. The `sendAsset` method will help create the Contract Transaction by pulling the necesssary data from a 3rd party data source (like neoscan), assembling the transaction and sending it to the network.
 
 ```js
-import Neon, { api, wallet } from "@cityofzion/neon-js";
+// import Neon, { api, wallet } from "@cityofzion/neon-js";
+const { default: Neon, api, wallet } = require("@cityofzion/neon-js");
 
+const sendingKey =
+  "9ab7e154840daca3a2efadaf0df93cd3a5b51768c632f5433f86909d9b994a69";
+const receivingAddress = "ALq7AWrhAueN6mJNqk6FHJjnsEoPRytLdW";
+const network = "TestNet";
+```
+
+## Creating intents
+To send an asset, we first have to create an `Intent`. Intents represent the instructions to send assets to a specific address.
+
+> Do note that intents are only used for UTXO assets. If you are looking to send NEP5 tokens, this is not the correct way.
+
+```js
 // We want to send 1 NEO and 1 GAS to ALq7AWrhAueN6mJNqk6FHJjnsEoPRytLdW
-const intent = api.makeIntent(
-  { NEO: 1, GAS: 1 },
-  "ALq7AWrhAueN6mJNqk6FHJjnsEoPRytLdW"
-);
-console.log(intent); // This is an array of 2 Intent objects, one for each asset
+const intent = api.makeIntent({ NEO: 1, GAS: 0.00000001 }, receivingAddress);
+
+console.log("\n\n--- Intents ---");
+intent.forEach(i => console.log(i));
 ```
 
-To add more intents, simply use the `api.makeIntent` to create them and concatenate them together in a single array.
+To add more intents, simple use`api.makeIntent` to create your intents. The method returns an array of intent objects so make sure to concatenate them together.
 
-## Selecting the API Provider
-
-We need to decide which provider shall we use. In this example, I shall be using `TestNet` with neoscan. As `TestNet` is built into the `neon-js` networks, we can retrieve it using its name `TestNet` instead of stating a url.
+## Selecting the API provider and network
+We need to decide which provider shall we use. In this example, I shall be using `TestNet` with neoscan. As `TestNet` is built into the `neon-js` networks, we can retrieve it using its name `TestNet` instead of stating a url. For other networks such as your own private network, you will input the url of your private neoscan (for example, https://localhost:4000/api/main_net)
 
 ```js
-// This initializes the instance with url from settings.networks.TestNet
-const apiProvider = new api.neoscan.instance("TestNet");
+const apiProvider = new api.neoscan.instance(network);
+
+console.log("\n\n--- API Provider ---");
+console.log(apiProvider);
 ```
 
-## Create Account object
-
+## Creating the Account
 We create an `Account` object to store our credentials. In this example, we are using a private key to create the account because we are also signing with the same private key. However, if you wish to use an external signing function (such as a ledger), you can create the account with an address and provide the signing function instead.
 
 This account will be the account where the assets will come from.
 
 ```js
-const acct = new wallet.Account(
-  "9ab7e154840daca3a2efadaf0df93cd3a5b51768c632f5433f86909d9b994a69"
-);
+const account = new wallet.Account(sendingKey);
+
+console.log("\n\n--- Sending Address ---");
+console.log(account);
 ```
 
-## Setup the configuration object
+## Execute
+We assemble the config object and sendAsset will do the following:
 
-`sendAsset` accepts an configuration object that contains all the necessary details to construct the transaction.
+1. Retrieve the balance of sendingKey from apiProvider.
+2. Retrieve a good rpc url from apiProvider.
+3. Assemble the transaction using the balance and intents.
+4. Sign the transaction using the sendingKey
+5. Submit the transaction to the network using the `sendrawtransaction` RPC call to the rpc url.
 
 ```js
 const config = {
   api: apiProvider, // The network to perform the action, MainNet or TestNet.
-  account: acct, // This is the address which the assets come from.
+  account: account, // This is the address which the assets come from.
   intents: intent // This is where you want to send assets to.
 };
-```
 
-## Send
-
-```js
 Neon.sendAsset(config)
   .then(config => {
+    console.log("\n\n--- Response ---");
     console.log(config.response);
   })
   .catch(config => {
@@ -73,13 +89,4 @@ Neon.sendAsset(config)
 
 `sendAsset` automatically does all the work in retrieving the balance, constructing the transaction, signing it and sending it off to the optimal node. When this is done, the promise returns the `config` object. The object is the same object passed in at the beginning with all the additional information used in the process appended to it. For example, the `url` field is the NEO node that sent the transaction to.
 
-Here, we are interested in the `response` property, which contains the response from the RPC endpoint upon sending the transaction.
-
-```js
-{
-  result: true,
-  txid: '3be60dd2b3ce44d4e84f17519d0afce6372e269aafb9598e5b7be8230f6b6380'
-}
-```
-
-If the transaction is successful, the `txid` is attached in the response. We can take this string and use it in a block explorer to check out our transaction.
+Here, we are interested in the `response` property, which contains the response from the RPC endpoint upon sending the transaction. If the transaction is successful, the `txid` is attached in the response. We can take this string and use it in a block explorer to check out our transaction.
