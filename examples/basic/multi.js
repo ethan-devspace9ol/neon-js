@@ -1,23 +1,23 @@
 /**
 ---
-id: multisig-signing
-title: Signing with a multi-sig account
+id: multi
+title: Basic - Signing with a multi-sig account
 ---
 
 This tutorial aims to show how to sign with a multi-sig account. This will be done by sending some assets from a multi-sig account.
+
+A multi-sig Account can be identified by its verification script. It uses the `CHECKMULTISIG` OpCode (`ae` in hexstring). Thus, if you see any verification scripts ending with `ae`, it is likely to be a multi-sig Account.
 
 ## Setup
 Here I will assume that you have already sent some assets over to the multi-sig account.
 */
 
-
-const { api, wallet, tx, rpc } = require("@cityofzion/neon-js");
-const Neon = require("@cityofzion/neon-js").default;
+const { default: Neon, api, wallet, tx, rpc } = require("@cityofzion/neon-js");
 
 const neoscan = new api.neoscan.instance(
   "https://neoscan-testnet.io/api/main_net"
 );
-const rpcNodeUrl = "http://seed5.neo.org:20332";
+const rpcNodeUrl = "http://seed2.neo.org:20332";
 
 /**
 Our multi-sig account in this example is made up of 3 keys with a signing threshold of 2.
@@ -39,8 +39,9 @@ const multisigAcct = wallet.Account.createMultiSig(2, [
   keyC.publicKey
 ]);
 
+console.log("\n\n--- Multi-sig ---");
 console.log(`My multi-sig address is ${multisigAcct.address}`);
-console.log(`My multi-sig verificationScript is ${multisigAcct.contract}`);
+console.log(`My multi-sig verificationScript is ${multisigAcct.contract.script}`);
 
 /**
 ## Construct Transaction
@@ -50,8 +51,10 @@ var constructTx = neoscan.getBalance(multisigAcct.address).then(balance => {
   const transaction = Neon.create
     .contractTx()
     .addIntent("NEO", 1, keyA.address)
-    .addIntent("GAS", 0.00001, keyB.address)
+    .addIntent("GAS", 0.00000001, keyB.address)
     .calculate(balance);
+
+  return transaction;
 });
 
 /**
@@ -72,6 +75,15 @@ const signTx = constructTx.then(transaction => {
   );
 
   transaction.addWitness(multiSigWitness);
+
+  console.log("\n\n--- Transaction ---");
+  console.log(JSON.stringify(transaction.export(), undefined, 2));
+
+  console.log("\n\n--- Transaction hash---");
+  console.log(transaction.hash)
+
+  console.log("\n\n--- Transaction string ---")
+  console.log(transaction.serialize(true));
   return transaction;
 });
 
@@ -85,6 +97,7 @@ const sendTx = signTx
     return client.sendRawTransaction(transaction.serialize(true));
   })
   .then(res => {
-    console.log(res.result);
+    console.log("\n\n--- Response ---");
+    console.log(res);
   })
   .catch(err => console.log(err));
