@@ -3,8 +3,7 @@ id: transfer
 title: Performing a basic transaction
 ---
 
-In this tutorial, we will be performing a basic transfer of NEO from an address
-to another address.
+In this tutorial, we will be performing a basic transfer of NEO from an address to another address.
 
 In Neo2, NEO and GAS are considered native assets and operate using the UTXO
 system.
@@ -14,6 +13,7 @@ the NEP-5 interface. They are still considered native assets but operate very
 similarly to how NEP-5 tokens work in Neo2.
 
 First, some setup:
+ 
 
 ```js
 const { CONST, rpc, sc, wallet, tx, u } = require("@cityofzion/neon-core");
@@ -43,6 +43,7 @@ We will perform the following checks:
 3. The amount of GAS for fees exists on fromAccount.
 
 All these checks can be performed through RPC calls to a NEO node.
+ 
 
 ```js
 const rpcClient = new rpc.RPCClient(inputs.nodeUrl);
@@ -87,6 +88,7 @@ async function createTransaction() {
 Network fees pay for the processing and storage of the transaction in the
 network. There is a cost incurred per byte of the transaction (without the
 signatures) and also the cost of running the verification of signatures.
+ 
 
 ```js
 async function checkNetworkFee() {
@@ -134,6 +136,7 @@ async function checkNetworkFee() {
 First, we check that the token exists. We perform an invokeFunction RPC call
 which calls the `name` method of the contract. The VM should exit successfully
 with `HALT` and give us the token name if it exists.
+ 
 
 ```js
 async function checkToken() {
@@ -158,6 +161,7 @@ async function checkToken() {
 
 SystemFees pay for the processing of the script carried in the transaction. We
 can easily get this number by using invokeScript with the appropriate signers.
+ 
 
 ```js
 async function checkSystemFee() {
@@ -198,10 +202,10 @@ async function checkSystemFee() {
 }
 ```
 
-We will also need to check that the inital address has sufficient funds for the
-transfer. We look for both funds of the token we intend to transfer and GAS
-required to pay for the transaction. For this, we rely on the NEP5Tracker
-plugin. Hopefully, the node we select has the plugin installed.
+We will also need to check that the inital address has sufficient funds for the transfer.
+We look for both funds of the token we intend to transfer and GAS required to pay for the transaction.
+For this, we rely on the NEP5Tracker plugin. Hopefully, the node we select has the plugin installed.
+ 
 
 ```js
 async function checkBalance() {
@@ -254,6 +258,7 @@ async function checkBalance() {
 ```
 
 And finally, to send it off to network.
+ 
 
 ```js
 async function performTransfer() {
@@ -280,6 +285,6 @@ createTransaction()
   .catch((err) => console.log(err));
 ```
 
-You should be able to see the transaction hash printed in the console log. After
-waiting for the network to process the transaction, you can check on your new
-account balance.
+You should be able to see the transaction hash printed in the console log.
+After waiting for the network to process the transaction, you can check on your new account balance.
+ 
